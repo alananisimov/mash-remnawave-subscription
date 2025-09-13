@@ -1,0 +1,51 @@
+{#
+SPDX-FileCopyrightText: 2025 Alexander Anisimov
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+#}
+
+{% if remnawave_subscription_container_labels_traefik_enabled %}
+traefik.enable=true
+
+{% if remnawave_subscription_container_labels_traefik_docker_network %}
+traefik.docker.network={{ remnawave_subscription_container_labels_traefik_docker_network }}
+{% endif %}
+
+{% set middlewares = [] %}
+
+{% if remnawave_subscription_container_labels_traefik_path_prefix != '/' %}
+traefik.http.middlewares.{{ remnawave_subscription_identifier }}-slashless-redirect.redirectregex.regex=({{ remnawave_subscription_container_labels_traefik_path_prefix | quote }})$
+traefik.http.middlewares.{{ remnawave_subscription_identifier }}-slashless-redirect.redirectregex.replacement=${1}/
+{% set middlewares = middlewares + [remnawave_subscription_identifier + '-slashless-redirect'] %}
+{% endif %}
+
+{% if remnawave_subscription_container_labels_traefik_path_prefix != '/' %}
+traefik.http.middlewares.{{ remnawave_subscription_identifier }}-strip-prefix.stripprefix.prefixes={{ remnawave_subscription_container_labels_traefik_path_prefix }}
+{% set middlewares = middlewares + [remnawave_subscription_identifier + '-strip-prefix'] %}
+{% endif %}
+
+{% if remnawave_subscription_container_labels_traefik_additional_response_headers.keys() | length > 0 %}
+{% for name, value in remnawave_subscription_container_labels_traefik_additional_response_headers.items() %}
+traefik.http.middlewares.{{ remnawave_subscription_identifier }}-add-headers.headers.customresponseheaders.{{ name }}={{ value }}
+{% endfor %}
+{% set middlewares = middlewares + [remnawave_subscription_identifier + '-add-headers'] %}
+{% endif %}
+
+traefik.http.routers.{{ remnawave_subscription_identifier }}.rule={{ remnawave_subscription_container_labels_traefik_rule }}
+{% if remnawave_subscription_container_labels_traefik_priority | int > 0 %}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.priority={{ remnawave_subscription_container_labels_traefik_priority }}
+{% endif %}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.service={{ remnawave_subscription_identifier }}
+{% if middlewares | length > 0 %}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.middlewares={{ middlewares | join(',') }}
+{% endif %}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.entrypoints={{ remnawave_subscription_container_labels_traefik_entrypoints }}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.tls={{ remnawave_subscription_container_labels_traefik_tls | to_json }}
+{% if remnawave_subscription_container_labels_traefik_tls %}
+traefik.http.routers.{{ remnawave_subscription_identifier }}.tls.certResolver={{ remnawave_subscription_container_labels_traefik_tls_certResolver }}
+{% endif %}
+
+traefik.http.services.{{ remnawave_subscription_identifier }}.loadbalancer.server.port={{ remnawave_subscription_container_http_port }}
+{% endif %}
+
+{{ remnawave_subscription_container_labels_additional_labels }}

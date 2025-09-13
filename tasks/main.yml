@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2025 Alexander Anisimov
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Perform Remnawave Subscription installation tasks
+  when: remnawave_subscription_enabled | bool
+  tags:
+    - setup-all
+    - setup-remnawave_subscription
+    - install-all
+    - install-remnawave_subscription
+  block:
+    - name: Validate Remnawave Subscription configuration
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
+    - name: Install Remnawave Subscription
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
+
+- name: Perform Remnawave Subscription uninstallation tasks
+  when: not remnawave_subscription_enabled | bool
+  tags:
+    - setup-all
+    - setup-remnawave_subscription
+  block:
+    - name: Uninstall Remnawave Subscription
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall.yml"

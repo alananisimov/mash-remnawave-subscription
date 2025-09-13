@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2025 Alexander Anisimov
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Check existence of Remnawave Subscription systemd service
+  ansible.builtin.stat:
+    path: "{{ devture_systemd_docker_base_systemd_path }}/{{ remnawave_subscription_identifier }}.service"
+  register: remnawave_subscription_service_stat
+
+- name: Uninstall Remnawave Subscription systemd services and files
+  when: remnawave_subscription_service_stat.stat.exists | bool
+  block:
+    - name: Ensure Remnawave Subscription systemd service is stopped
+      ansible.builtin.service:
+        name: "{{ remnawave_subscription_identifier }}"
+        state: stopped
+        enabled: false
+        daemon_reload: true
+
+    - name: Ensure Remnawave Subscription systemd service does not exist
+      ansible.builtin.file:
+        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ remnawave_subscription_identifier }}.service"
+        state: absent
+
+    - name: Ensure Remnawave Subscription path does not exist
+      ansible.builtin.file:
+        path: "{{ remnawave_subscription_base_path }}"
+        state: absent
